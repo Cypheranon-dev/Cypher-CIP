@@ -148,6 +148,7 @@ name = "cypher-dilithium"
 version = "0.1.0"
 dependencies = [
  "fips204",
+ "sha3",
 ]
 
 [[package]]
