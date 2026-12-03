@@ -25,7 +25,7 @@ Cypher is a privacy-first Layer-1. Transfers are proved in a STARK with no trust
 
 These are under development. Closing them is required before any mainnet consideration.
 
-1. **In-circuit signature verification.** The node verifies ML-DSA outside the proof. `mldsa_circuit_bind` only checks that a public key opens a Poseidon2 commitment. Three arithmetic approaches are compared in docs/MLDSA_APPROACHES.md (external verify, one mod-q multiply, one NTT butterfly). None of them is FIPS 204 verification inside a STARK.
+1. **In-circuit signature verification.** The node verifies ML-DSA outside the proof. `mldsa_circuit_bind` only checks that a public key opens a Poseidon2 commitment. Three arithmetic approaches are compared in docs/MLDSA_APPROACHES.md. `maze_layout` is a Winterfell AIR that rejects a bypass flag. None of this is FIPS 204 verification inside a STARK.
 2. **Recursive verification.** The fold AIR re-executes a Poseidon2 absorb and binds the final commitment and a constant count. It does not re-execute FRI or an inner AIR. The node still verifies each spend natively.
 3. **Network defenses.** Announcements are versioned, bound to `cypher-testnet-0`, length-capped, and rejected when the block id is already on the chain. At most two configured peers may share an IPv4 /24 or IPv6 /64, and banned peers are not dialed. Discovery, Sybil resistance, and eclipse resistance are not finished.
 4. **Larger anonymity set.** Production tree is depth 3 (8 leaves). The depth-4 slot map is in docs/DEPTH4.md and is not the production AIR. `padded_path` is not a replacement for `parent()`.

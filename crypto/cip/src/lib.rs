@@ -24,6 +24,7 @@ pub mod aggregate;
 pub mod dilithium_bind;
 pub mod fri_minimal;
 pub mod layout;
+pub mod maze_layout;
 pub mod mldsa;
 pub mod mldsa_approaches;
 pub mod mldsa_circuit_bind;
