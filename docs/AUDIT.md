@@ -15,22 +15,23 @@
 
 - Spend: Winterfell STARK binds note, nullifier, output, fee, height. See `crypto/cip/src/lib.rs` (`CipAir`).
 - Coinbase: private spend key; AIR forces `payload == amount_in` when coinbase flag is 1; node checks flag, height, output, and reward. See `node/src/lib.rs` coinbase validation.
-- Dilithium: FIPS 204 verification outside the proof. Key commitment is bound into the statement. This is not in-circuit signature verification. See `crypto/cip/src/mldsa.rs` and `dilithium_bind.rs`.
+- Dilithium: FIPS 204 verification outside the proof. The Dilithium2 user signature and the Dilithium5 envelope both cover `domain || proof bytes || public inputs`, so the STARK proof sits inside the signature. The first lane of the Poseidon2 key commitment is the STARK payload. The signature equations are not in the AIR. See `node/src/lib.rs` (`user_message`, `envelope_message`) and `crypto/cip/src/mldsa.rs`.
 - Proof parameters: `verify` rejects any proof whose options differ from `proof_options()` (84 queries, blowup 8, grinding 20).
 - Encoding: `pow_prefix` and `block_id` commit to transfers, coinbase, indices, coinbase key and signature.
 - Chain selection: cumulative work, not height alone.
 - Wire: frame and count caps in `node/src/wire.rs`.
 - Note encryption: XChaCha20-Poly1305, fails closed without entropy.
 - Handshake: hello carries `NETWORK_ID = b"cypher-testnet-0"`. Mismatch is rejected.
+- Announcements: version 1, signature over network id and block id, one block, replay of a known id. A foreign tip requires two distinct subnets. See `docs/PRODUCTION_PATH.md`.
 
 ## Known limitations
 
-- No full ML-DSA verification inside the STARK.
-- No Winterfell verifier circuit. The recursive AIR is an absorb fold.
-- No public gossip, peer discovery, scoring, or Sybil/eclipse defense.
+- No full ML-DSA verification inside the STARK. That is the candidate's method, not a missing wrapper: Dilithium signs the proof outside the AIR.
+- FRI runs in Winterfell's native verifier, once per 8-leaf spend. No AIR re-executes FRI.
+- Scoring, a /24 cap, and the two-subnet fork rule exist. Discovery, Sybil resistance, and eclipse resistance against many subnets do not.
 - Anonymity set is 8 leaves. Capacity is not effective anonymity.
 - Equihash(48, 5) at demo difficulty.
-- No independent review.
+- No independent review. This package does not certify one.
 
 ## Reproducible checks
 
