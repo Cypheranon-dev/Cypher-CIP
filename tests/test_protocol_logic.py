@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from sim.emission import BLOCKS, PAPER_ISSUED, PAPER_TOTAL, row
+from sim.emission import BLOCKS, PAPER_ISSUED, PAPER_TOTAL, node_issued, row
 from sim.protocol_logic import Chain, heavier, make_tx, opens, viewing_key
 
 
@@ -18,6 +18,9 @@ def test_emission_matches_stated_total():
     assert sum(PAPER_ISSUED) != PAPER_TOTAL
     assert row(1) == PAPER_ISSUED[1]
     assert BLOCKS == 262_800
+    assert node_issued(0) == 399_999_733_200
+    assert node_issued(1) == 249_999_800_400
+    assert node_issued(1) != int(row(1))
 
 
 def test_double_spend_and_same_block():

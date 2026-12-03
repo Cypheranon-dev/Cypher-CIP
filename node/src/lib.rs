@@ -902,6 +902,12 @@ mod tests {
         assert_eq!(block_reward(1), INITIAL_REWARD);
         assert_eq!(block_reward(BLOCKS_PER_YEAR), INITIAL_REWARD);
         assert_eq!(block_reward(BLOCKS_PER_YEAR + 1), INITIAL_REWARD * 5 / 8);
+        assert_eq!(block_reward(1) * BLOCKS_PER_YEAR, 399_999_733_200);
+        assert_eq!(block_reward(BLOCKS_PER_YEAR + 1), 951_293);
+        assert_eq!(
+            block_reward(BLOCKS_PER_YEAR + 1) * BLOCKS_PER_YEAR,
+            249_999_800_400
+        );
     }
 
     #[test]
