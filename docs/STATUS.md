@@ -13,7 +13,7 @@ Cypher is a privacy-first Layer-1. Transfers are proved in a STARK with no trust
 | Area | State |
 | --- | --- |
 | Spend proof | Working at the current tree depth. Production path is fixed-depth. |
-| Fold | Poseidon2 absorb re-executed in the fold AIR, up to five digests, plus one FRI projection `e0 + α·e1 + α²·e2 + α³·e3`. Not a FRI query phase and not a recursive spend proof. Each spend is still verified natively. |
+| Fold | Poseidon2 absorb re-executed in the fold AIR, up to five digests, plus one FRI projection `e0 + α·e1 + α²·e2 + α³·e3`. `fri_query` checks one native Merkle opening bound to the root and `α`. Not a FRI query phase and not a recursive spend proof. Each spend is still verified natively. |
 | Membership gadget | Production `CipAir` constrains a depth-3 Poseidon path (`boundaries` + `parent`). `padded_path` is a separate linear mux and is not that path. See docs/DEPTH4.md. |
 | Lite routing AIR | Degree-2 selector routing, 8 levels. Not Poseidon2. Not the production spend. See docs/LITE.md. |
 | Signatures | Outer signature verified outside the proof. In-circuit verification not implemented. |
@@ -26,7 +26,7 @@ Cypher is a privacy-first Layer-1. Transfers are proved in a STARK with no trust
 These are under development. Closing them is required before any mainnet consideration.
 
 1. **In-circuit signature verification.** The node verifies ML-DSA with the FIPS 204 crate, outside the proof. Native NTT, SampleInBall, UseHint, and the infinity-norm bound are in `crypto/dilithium/src/fips204_parts.rs` and are tested. They are not a Goldilocks AIR, and they do not replace the crate verifier. The spend circuit still does not implement those equations.
-2. **Recursive verification.** The fold AIR re-executes a Poseidon2 absorb and one FRI projection from `fri_minimal`. It does not re-execute `CipAir`, FRI queries, Merkle openings, or the remainder. The node still verifies each spend natively.
+2. **Recursive verification.** The fold AIR re-executes a Poseidon2 absorb and one FRI projection. `fri_query` checks one Merkle opening whose index is bound to the layer root and `α`. It does not re-execute `CipAir`, the remaining FRI queries, or the remainder. The node still verifies each spend natively.
 3. **Network defenses.** A fork is accepted only when configured peers span two subnets. One subnet cannot install a foreign tip. Discovery, Sybil resistance, and eclipse resistance against an attacker with many subnets are not finished. See docs/PRODUCTION_PATH.md.
 4. **Larger anonymity set.** Production tree is depth 3 (8 leaves). The depth-4 slot map is in docs/DEPTH4.md and is not the production AIR. `padded_path` is not a replacement for `parent()`.
 5. **External audit.** No independent review has been completed.

@@ -10,7 +10,7 @@ This document describes a minimal outer AIR that constrains a single degree-resp
 - Constrains that four evaluations fold correctly under a challenge \(\alpha\):
   \(\text{folded} = e_0 + \alpha\cdot e_1 + \alpha^2\cdot e_2 + \alpha^3\cdot e_3\).
 - Public inputs bind the layer commitment (digest) and the expected folded value.
-- Optional single-position Merkle opening can be added later.
+- Optional single-position Merkle opening is `fri_query`. The index is `H(root || α) mod n`. One opening is checked natively. It is not inside the AIR.
 
 ## What it is not
 

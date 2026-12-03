@@ -23,6 +23,7 @@
 pub mod aggregate;
 pub mod dilithium_bind;
 pub mod fri_minimal;
+pub mod fri_query;
 pub mod layout;
 pub mod mldsa;
 pub mod mldsa_circuit_bind;
