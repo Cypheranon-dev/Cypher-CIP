@@ -13,7 +13,7 @@
 
 ## What it does not do
 
-It does not re-execute FRI or attest that the digests came from valid spend proofs. The node still calls `verify_bytes` on each spend. Reordering digests changes the commitment. The absorb uses the first two lanes of each digest, matching `aggregate::fold`.
+It re-executes one FRI projection and does not attest that the digests came from valid spend proofs. The node still calls `verify_bytes` on each spend. Reordering digests changes the commitment. The absorb uses the first two lanes of each digest, matching `aggregate::fold`.
 
 ## Tests
 

@@ -14,7 +14,7 @@ A real circuit would constrain matrix expansion, NTT/INTT, the challenge polynom
 
 **Status: fold only. Not a verifier.**
 
-`verify_fold` uses a domain-separated Poseidon2 absorb (`Poseidon2(acc || digest || DOM_AGG)`). Reordering or omitting a digest changes the commitment. The fold AIR re-executes that absorb and binds the commitment and the count. It does not re-execute FRI, and it does not attest that the digests came from valid spend proofs. The node must call `verify_bytes` on each spend before folding. The digest list is checked by `verify_fold`, not inside the proof.
+`verify_fold` uses a domain-separated Poseidon2 absorb (`Poseidon2(acc || digest || DOM_AGG)`). Reordering or omitting a digest changes the commitment. The fold AIR re-executes that absorb and one FRI projection (`e0 + α·e1 + α²·e2 + α³·e3`). It does not re-execute FRI queries, Merkle openings, the remainder, or `CipAir`. It does not attest that the digests came from valid spend proofs. The node must call `verify_bytes` on each spend before folding.
 
 **Owner decision required:** is a genuine Winterfell verifier circuit a hard launch requirement, or is native individual verification plus a Poseidon2 fold acceptable?
 

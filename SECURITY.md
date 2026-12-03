@@ -7,7 +7,7 @@ The source repository is public. No mainnet is deployed. A green CI run is not p
 ## Material limitations
 
 - Full ML-DSA verification inside the STARK is not implemented. Dilithium2 and Dilithium5 sign the proof bytes outside the AIR. That is the audit candidate's signature method.
-- The recursive AIR is a constrained fold, not a Winterfell verifier circuit. FRI runs in the native verifier, once per spend.
+- The recursive AIR re-executes a Poseidon2 fold and one FRI projection. It is not a Winterfell verifier circuit. FRI queries run in the native verifier, once per spend.
 - Peer protocol is hello, work-based sync, and a signed announcement. A foreign tip requires two distinct subnets. It is not a gossip network and it is not eclipse resistance.
 - Note tree is depth 3 (8 leaves). This is not a meaningful anonymity set.
 - Equihash(48, 5) is used at demo difficulty.
