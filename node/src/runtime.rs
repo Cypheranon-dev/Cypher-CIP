@@ -206,6 +206,17 @@ pub fn validate_announce(payload: &[u8], miner_pk: &[u8]) -> Result<crate::Block
 /// Same checks as [`validate_announce`], then append or consider.
 /// Rejects a block id already on this chain before consensus runs.
 pub fn ingest_announce(chain: &mut Chain, payload: &[u8]) -> Result<(), String> {
+    ingest_announce_from(chain, payload, &[])
+}
+
+/// Same as [`ingest_announce`], but a side chain is accepted only when the
+/// configured peers cover two subnets. Extending the current tip does not
+/// use this rule. One subnet cannot install a fork. Many subnets still can.
+pub fn ingest_announce_from(
+    chain: &mut Chain,
+    payload: &[u8],
+    peers: &[String],
+) -> Result<(), String> {
     if payload.len() > MAX_ANNOUNCE {
         return Err("announce length".into());
     }
@@ -225,6 +236,7 @@ pub fn ingest_announce(chain: &mut Chain, payload: &[u8]) -> Result<(), String> 
         chain.append(block).map_err(|err| err.to_string())?;
         return Ok(());
     }
+    foreign_tip_allowed(peers).map_err(|err| err.to_string())?;
     let mut next = chain.blocks().to_vec();
     next.push(block);
     if !chain.consider(next).map_err(|err| err.to_string())? {
@@ -315,7 +327,11 @@ fn open_announce(payload: &[u8], miner_pk: &[u8]) -> Result<(crate::Block, [u8; 
 
 /// Serve one connection. Answer a request for the blocks after `from`,
 /// or apply one signed announcement that extends this chain.
-pub fn serve_one(stream: &mut TcpStream, chain: &mut Chain) -> Result<(), String> {
+pub fn serve_one(
+    stream: &mut TcpStream,
+    chain: &mut Chain,
+    peers: &[String],
+) -> Result<(), String> {
     stream
         .set_read_timeout(Some(Duration::from_secs(5)))
         .map_err(|err| err.to_string())?;
@@ -336,12 +352,12 @@ pub fn serve_one(stream: &mut TcpStream, chain: &mut Chain) -> Result<(), String
         if tag != ANNOUNCE {
             return Err("expected announce".into());
         }
-        return ingest_announce(chain, &payload);
+        return ingest_announce_from(chain, &payload, peers);
     }
     if remote_height < chain.height() {
         let (tag, payload) = recv(stream)?;
         if tag == ANNOUNCE {
-            return ingest_announce(chain, &payload);
+            return ingest_announce_from(chain, &payload, peers);
         }
         if tag != GET_BLOCKS {
             return Err("expected getblocks".into());
@@ -373,6 +389,20 @@ fn check_network(hello: &mut Input) -> Result<(), String> {
     let id = hello.bytes().map_err(|e| e.to_string())?;
     if id.len() > 64 || id.as_slice() != NETWORK_ID {
         return Err("wrong network".into());
+    }
+    Ok(())
+}
+
+/// A foreign tip needs peers in two IPv4 /24s or IPv6 /64s.
+/// This stops a one-subnet peer set from installing a fork.
+/// It is not eclipse resistance against an attacker who has many subnets.
+pub fn foreign_tip_allowed(peers: &[String]) -> Result<(), &'static str> {
+    let mut subnets = std::collections::BTreeSet::new();
+    for peer in peers {
+        subnets.insert(subnet_key(peer)?);
+    }
+    if subnets.len() < 2 {
+        return Err("eclipse");
     }
     Ok(())
 }
@@ -660,6 +690,19 @@ mod peer_diversity_tests {
             node.add_peer("not-an-address".into()).unwrap_err(),
             "peer address"
         );
+    }
+
+    #[test]
+    fn one_subnet_cannot_install_a_foreign_tip() {
+        assert_eq!(
+            foreign_tip_allowed(&["10.1.2.3:9000".into(), "10.1.2.9:9000".into()]).unwrap_err(),
+            "eclipse"
+        );
+    }
+
+    #[test]
+    fn two_subnets_may_offer_a_foreign_tip() {
+        foreign_tip_allowed(&["10.1.2.3:9000".into(), "10.4.5.6:9000".into()]).unwrap();
     }
 
     #[test]

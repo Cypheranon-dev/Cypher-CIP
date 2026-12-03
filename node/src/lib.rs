@@ -851,6 +851,44 @@ mod tests {
     }
 
     #[test]
+    fn dilithium_signature_covers_the_proof_bytes() {
+        let user = Keypair::dilithium2();
+        let infra = Keypair::dilithium5();
+        let mut transfer = Transfer {
+            proof: vec![1, 2, 3, 4, 5, 6, 7, 8],
+            public: [0; PUBLIC_LEN],
+            user_pk: user.public.clone(),
+            user_sig: Vec::new(),
+            envelope_sig: Vec::new(),
+            extra_envelope_sigs: Vec::new(),
+        };
+        transfer.user_sig = sign2(&user.secret, &user_message(&transfer));
+        transfer.envelope_sig = sign5(&infra.secret, &envelope_message(&transfer));
+        assert!(verify2(
+            &transfer.user_pk,
+            &user_message(&transfer),
+            &transfer.user_sig
+        ));
+        assert!(verify5(
+            &infra.public,
+            &envelope_message(&transfer),
+            &transfer.envelope_sig
+        ));
+        transfer.proof[0] ^= 0xff;
+        assert!(!verify2(
+            &transfer.user_pk,
+            &user_message(&transfer),
+            &transfer.user_sig
+        ));
+        assert!(!verify5(
+            &infra.public,
+            &envelope_message(&transfer),
+            &transfer.envelope_sig
+        ));
+        assert_eq!(LEAVES, 8);
+    }
+
+    #[test]
     fn retarget_matches_the_formula() {
         let slow = vec![120u64; 500];
         assert_eq!(adjust_difficulty(1_000_000, 120, &slow).unwrap(), 1_000_000);
@@ -1162,7 +1200,7 @@ mod tests {
             .chain;
         let server = std::thread::spawn(move || {
             let (mut socket, _) = listener.accept().unwrap();
-            serve_one(&mut socket, &mut pushed).unwrap();
+            serve_one(&mut socket, &mut pushed, &[]).unwrap();
             pushed
         });
         ahead.add_peer(address.to_string()).unwrap();
@@ -1178,7 +1216,7 @@ mod tests {
         let mut serving = ahead.chain.clone();
         let server = std::thread::spawn(move || {
             let (mut socket, _) = listener.accept().unwrap();
-            serve_one(&mut socket, &mut serving).unwrap();
+            serve_one(&mut socket, &mut serving, &[]).unwrap();
         });
         let mut behind = Node::open(&infra, &miner, 9, [[0; 4]; LEAVES], 0).unwrap();
         let mut socket = TcpStream::connect(address).unwrap();
@@ -1193,7 +1231,7 @@ mod tests {
         let mut serving = behind.chain.clone();
         let server = std::thread::spawn(move || {
             let (mut socket, _) = listener.accept().unwrap();
-            serve_one(&mut socket, &mut serving).unwrap();
+            serve_one(&mut socket, &mut serving, &[]).unwrap();
         });
         let mut socket = TcpStream::connect(address).unwrap();
         exchange(&mut socket, &mut ahead.chain).unwrap();
