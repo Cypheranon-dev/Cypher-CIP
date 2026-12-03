@@ -8,6 +8,8 @@ use fips204::ml_dsa_44::{self, PK_LEN as D2_PK, SIG_LEN as D2_SIG, SK_LEN as D2_
 use fips204::ml_dsa_87::{self, PK_LEN as D5_PK, SIG_LEN as D5_SIG, SK_LEN as D5_SK};
 use fips204::traits::{SerDes, Signer, Verifier};
 
+pub mod fips204_parts;
+
 pub const DILITHIUM5_PK: usize = D5_PK;
 pub const DILITHIUM5_SK: usize = D5_SK;
 pub const DILITHIUM5_SIG: usize = D5_SIG;

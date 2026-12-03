@@ -25,7 +25,7 @@ Cypher is a privacy-first Layer-1. Transfers are proved in a STARK with no trust
 
 These are under development. Closing them is required before any mainnet consideration.
 
-1. **In-circuit signature verification.** The node verifies ML-DSA outside the proof. `mldsa_circuit_bind` only checks that a public key opens a Poseidon2 commitment. It does not implement NTT, the challenge polynomial, hints, or norm checks. Full FIPS 204 verification inside a STARK is not implemented.
+1. **In-circuit signature verification.** The node verifies ML-DSA with the FIPS 204 crate, outside the proof. Native NTT, SampleInBall, UseHint, and the infinity-norm bound are in `crypto/dilithium/src/fips204_parts.rs` and are tested. They are not a Goldilocks AIR, and they do not replace the crate verifier. The spend circuit still does not implement those equations.
 2. **Recursive verification.** The fold AIR re-executes a Poseidon2 absorb and binds the final commitment and a constant count. It does not re-execute FRI or an inner AIR. The node still verifies each spend natively.
 3. **Network defenses.** A fork is accepted only when configured peers span two subnets. One subnet cannot install a foreign tip. Discovery, Sybil resistance, and eclipse resistance against an attacker with many subnets are not finished. See docs/PRODUCTION_PATH.md.
 4. **Larger anonymity set.** Production tree is depth 3 (8 leaves). The depth-4 slot map is in docs/DEPTH4.md and is not the production AIR. `padded_path` is not a replacement for `parent()`.
