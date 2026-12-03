@@ -269,3 +269,32 @@ fn write_block(out: &mut Vec<u8>, block: &Block) {
     write_bytes(out, &block.coinbase_pk);
     write_bytes(out, &block.coinbase_sig);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parser_rejects_bad_magic_short_frames_and_oversize() {
+        assert_eq!(load_chain(b"XXXXX").unwrap_err(), "not a chain file");
+        assert_eq!(load_chain(b"no").unwrap_err(), "short message");
+        let mut short = Input::new(&[1, 0, 0]);
+        assert!(short.u32().is_err());
+        let mut over = Vec::new();
+        over.extend_from_slice(&1_048_577u32.to_le_bytes());
+        let mut input = Input::new(&over);
+        assert_eq!(input.bytes().unwrap_err(), "oversize");
+        let mut many = Vec::new();
+        many.extend_from_slice(&10_001u64.to_le_bytes());
+        let mut blocks = Input::new(&many);
+        assert_eq!(blocks.blocks().unwrap_err(), "too many blocks");
+    }
+
+    #[test]
+    fn message_frame_is_length_prefixed() {
+        let frame = encode_message(7, b"abc");
+        assert_eq!(&frame[..4], &4u32.to_be_bytes());
+        assert_eq!(frame[4], 7);
+        assert_eq!(&frame[5..], b"abc");
+    }
+}

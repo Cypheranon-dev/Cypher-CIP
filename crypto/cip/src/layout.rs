@@ -1,8 +1,7 @@
-//! Fixed-depth layout. One circuit, one verifying key.
+//! Depth-20 slot map. Not the production spend AIR.
 //!
-//! MAX_DEPTH is the anonymity-set ceiling. A spend of a shallower tree
-//! pads the unused levels with a selector column. Depth 3, 4, and 8
-//! are the same AIR with different amounts of padding.
+//! `CipAir` is depth 3 (`LEAVES = 8`). This file sizes a larger trace that
+//! the production prover does not build.
 
 /// Ceiling on the note tree. Sized once. Not per proof.
 pub const MAX_DEPTH: usize = 20;

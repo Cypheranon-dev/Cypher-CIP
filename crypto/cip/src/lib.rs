@@ -1029,6 +1029,60 @@ mod tests {
     }
 
     #[test]
+    fn spend_public_vector() {
+        let note = note_commitment(10, 7, 3).unwrap();
+        let nullifier = nullifier_of(7, 3).unwrap();
+        let output = note_commitment(8, 11, 9).unwrap();
+        let chain = [1, 2, 3, 4].map(fe);
+        let event = event_digest(10, 4, digest_words(chain), 2).unwrap();
+        let mut leaves = [[BaseElement::ZERO; 4]; LEAVES];
+        leaves[0] = note;
+        let root = merkle_root(&leaves);
+        let public = PublicInputs {
+            note_root: root,
+            nullifier,
+            output,
+            event_id: event,
+            height: fe(4),
+            fee: fe(2),
+            payload: fe(10),
+            chain_state: chain,
+            coinbase_flag: BaseElement::ZERO,
+        };
+        let words = public.to_u64s();
+        assert_eq!(PublicInputs::try_from_u64s(words).unwrap(), public);
+        assert_eq!(
+            words,
+            [
+                17422393641974232522,
+                11847611350892526827,
+                15203809105004383822,
+                16616858856428153576,
+                13165593526652106148,
+                16649115650749298097,
+                15255582654371940081,
+                16814958921642242542,
+                9292480593709203643,
+                14960701456717768625,
+                4763396051403612717,
+                6100323806607136979,
+                1347310810130212479,
+                7612444368315131247,
+                9366514048622261611,
+                6174392763805024743,
+                4,
+                2,
+                10,
+                1,
+                2,
+                3,
+                4,
+                0,
+            ]
+        );
+    }
+
+    #[test]
     fn rejects_a_leaf_that_is_not_the_note() {
         let mut witness = sample();
         witness.leaves[3][0] ^= 1;

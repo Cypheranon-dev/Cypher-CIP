@@ -10,6 +10,9 @@ use fips204::traits::{SerDes, Signer, Verifier};
 
 pub mod fips204_parts;
 
+// `fips204_parts` is not an acceptance path. `verify2` and `verify5` call the
+// `fips204` crate. Do not treat the native NTT or hint helpers as FIPS 204.
+
 pub const DILITHIUM5_PK: usize = D5_PK;
 pub const DILITHIUM5_SK: usize = D5_SK;
 pub const DILITHIUM5_SIG: usize = D5_SIG;
