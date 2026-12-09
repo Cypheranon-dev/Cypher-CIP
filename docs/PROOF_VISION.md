@@ -1,37 +1,35 @@
-# Target Proof Vision: Single Transparent FRI-STARK
+# Proof Vision: Single Transparent FRI-STARK
 
-**Status: design target for next circuit revision.**
+**Status: production target. All circuit work must map to this form.**
 
-The production spend proof must collapse four statements into one transparent FRI-STARK over Poseidon2 (Goldilocks field, width 8). No trusted setup. Private inputs stay in the witness.
+A practical private transfer is proved by a single transparent FRI-STARK that collapses four essential statements into one compact circuit over the Poseidon2 hash in the Goldilocks field. No trusted setup. All private inputs remain in the witness.
 
 ## Four statements (one circuit)
 
-1. **Miner-set / note-tree membership**  
-   Sender key (or note commitment) is a leaf in the public Merkle root of authorised keys / notes. Path is constrained via Poseidon2 parents.
+1. **Membership**  
+   The spending key (or note commitment) is a leaf in the public Merkle root of authorised keys / notes. The path is constrained with Poseidon2 parents.
 
 2. **Nullifier freshness**  
-   One-time nullifier = Poseidon2(sk, rho, domain). Reuse is impossible; the nullifier is public and checked against the spent set by the node.
+   A one-time nullifier is derived as Poseidon2(sk, rho, domain). The nullifier is public. Reuse is impossible and is rejected by the spent-set check outside the proof.
 
 3. **Balance validity**  
-   amount_in = amount_out + fee, each range-checked (currently 32-bit; target 64-bit where safe). No inflation, no negative residual.
+   Residual balance after the transfer is non-negative. The check is a range constraint (target 64-bit). No inflation, no underflow.
 
-4. **Block-height / event binding**  
-   Proof is bound to current height, previous block id, payload and fee via Poseidon2 event digest. Prevents replay across tips.
+4. **Height binding**  
+   The proof is bound to the current block height (and associated event digest) via Poseidon2 so it cannot be replayed on another tip.
 
 ## Properties
 
-- Transparent FRI (Winterfell or equivalent). No Powers-of-Tau, no toxic waste.
-- Proof size target: tens of KB. Verification: low tens of milliseconds.
-- All private data (sk, rho, amounts, path) remain witness-only. Observer sees only root, nullifier, height binding and the proof.
-- Current depth-3 production path is the baseline; depth-4 and padded variants are research extensions (see DEPTH4.md).
-- Outer Dilithium5 envelope remains outside the STARK for now (in-circuit verification is a blocker).
+- Transparent FRI (Winterfell). No Powers-of-Tau, no toxic waste.
+- Proof size: tens of kilobytes. Verification: low tens of milliseconds.
+- Observer sees only the Merkle root, the nullifier, the height binding, and the proof. Sender, receiver and amount stay private by construction.
+- Depth-3 is the current production baseline. Larger anonymity sets are future extensions that must preserve the same four-statement form.
 
-## Next steps for this repo
+## Circuit rules
 
-- Align CipAir public inputs and assertions exactly to the four statements above.
-- Keep Poseidon2 as the sole hash; remove any residual non-Poseidon paths from the production AIR.
-- Document exact FRI query count, grinding and extension degree that match proof_options().
-- Add negative tests for each of the four statements (wrong leaf, reused nullifier, amount overflow, stale height).
-- Update STATUS.md once the production path enforces the four-statement form.
+- Poseidon2 is the only hash inside the production AIR.
+- Public inputs are limited to the root, nullifier, height binding (and any minimal fee or fee commitment required for the balance statement).
+- Negative tests must exist for each statement: wrong leaf, reused nullifier, negative residual, stale height.
+- No additional statements enter the production circuit until they can be expressed as a pure extension of these four.
 
-This vision supersedes ad-hoc circuit fragments. All new AIR work must map to these four statements.
+This form is the sole production spend proof. All new AIR work must reduce to these four statements.
