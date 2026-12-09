@@ -1,12 +1,12 @@
 # Cypher-CIP
 
-**Protocol foundation for Cypher — private by default, post-quantum ready.**
+**Protocol foundation — private by default via a single transparent FRI-STARK.**
 
 **Status: under development.** Private testnet / pre-mainnet audit candidate. Mainnet is not launched. Production use is blocked pending completion of protocol work, independent audit, testnet validation, and explicit release approval. See [docs/STATUS.md](docs/STATUS.md).
 
 **Version: CIP-2026.11** — see [docs/VERSION.md](docs/VERSION.md).
 
-Research and implementation of the Cypher Improvement Proposal (CIP): a FRI STARK transfer system, Dilithium signatures, and an in-process chain. Designed to solve the memory and performance limits of current shielded protocols, starting with Equihash(48, 5) and moving toward scalable zk-STARK privacy without a trusted setup.
+The core of every transfer is one transparent FRI-STARK proof (Poseidon2 over Goldilocks) that collapses four statements into a single circuit: membership in the note tree, nullifier freshness, balance validity, and height binding. No trusted setup. Private inputs stay in the witness. See [docs/PROOF_VISION.md](docs/PROOF_VISION.md) for the exact form all circuit work must follow.
 
 This is the core protocol repo. User-facing clients are [Mask Wallet](https://github.com/Cypheranon-dev/Maskwallet) and [Mask Swap](https://github.com/Cypheranon-dev/Maskswap).
 
@@ -20,15 +20,15 @@ See [docs/CIP-2026.md](docs/CIP-2026.md) for the research update:
 
 ## What this builds toward
 
-- Memory-efficient shielded transactions via zk-STARKs (replacing heavy Equihash 48,5 constraints)
-- Post-quantum signatures (Dilithium5 / ML-DSA-87)
+- Single transparent FRI-STARK spend proofs (four statements, Poseidon2, no trusted setup)
+- Memory-efficient shielded transactions that replace heavy Equihash constraints
+- Post-quantum signatures (Dilithium5 / ML-DSA-87) as the outer envelope
 - Finite emission, GPU-first decentralized mining, and DAO governance
-- Private transfers and swaps with no trusted setup
-- Compatibility path with Zcash while upgrading the proof system
+- Private transfers and swaps
 
 ## Current implementation
 
-What is implemented, what is missing, and which paper names this tree does not yet implement is in [docs/STATUS.md](docs/STATUS.md). The design document is [docs/whitepaper-v1.4.pdf](docs/whitepaper-v1.4.pdf).
+What is implemented, what is missing, and which paper names this tree does not yet implement is in [docs/STATUS.md](docs/STATUS.md). The design document is [docs/whitepaper-v1.4.pdf](docs/whitepaper-v1.4.pdf). The production spend target is locked in [docs/PROOF_VISION.md](docs/PROOF_VISION.md).
 
 ## Build
 
@@ -50,17 +50,18 @@ Proving is release-mode and takes about half a minute. CI runs the same commands
 
 | Path | Role |
 | --- | --- |
-| `crypto/cip` | Winterfell spend AIR. The hash is Poseidon2 over Goldilocks, width 8. A digest is four lanes. |
-| `crypto/dilithium` | FIPS 204. Dilithium5 is ML-DSA-87. Dilithium2 is ML-DSA-44. |
-| `crypto/equihash` | Solves Equihash(48, 5). The paper's Equihash-512, `(512, 9)`, is rejected. This is the starting point for memory optimization. |
-| `node` | Chain process. `cypher-node init` and `cypher-node run` mine, store, and hand blocks to one peer. Equihash(48, 5) today; path to lighter proofs. |
+| `crypto/cip` | Winterfell spend AIR. Poseidon2 over Goldilocks, width 8. Production path must match the four-statement form in docs/PROOF_VISION.md. |
+| `crypto/dilithium` | FIPS 204. Dilithium5 is ML-DSA-87. Dilithium2 is ML-DSA-44. Outer envelope only. |
+| `crypto/equihash` | Solves Equihash(48, 5). Starting point for memory optimization; not the long-term spend proof. |
+| `node` | Chain process. `cypher-node init` and `cypher-node run` mine, store, and hand blocks to one peer. |
 | `sim/` | SHA-256 stand-in for bridge, swap, DAO, oracle, and viewing keys. Emission check for §12. |
 | `docs/PROTOCOL.md` | The rules the Rust crates enforce. |
+| `docs/PROOF_VISION.md` | The sole production spend proof form. |
 
 ## Related repos
 
-- [Mask Wallet](https://github.com/Cypheranon-dev/Maskwallet) — Zodl-inspired Cypher wallet with Zcash integrated
-- [Mask Swap](https://github.com/Cypheranon-dev/Maskswap) — Private swap interface for the Cypher ecosystem
+- [Mask Wallet](https://github.com/Cypheranon-dev/Maskwallet) — Privacy-first wallet
+- [Mask Swap](https://github.com/Cypheranon-dev/Maskswap) — Private swap interface
 
 ## Security
 
