@@ -6,13 +6,13 @@ A module is not landed until the production path calls it and a production-path 
 
 ## Core idea
 
-Cypher is a privacy-first Layer-1. Transfers are proved in a STARK with no trusted setup. Post-quantum signatures wrap the proof. The note tree, the fold, and the network are research-stage.
+Cypher is a privacy-first Layer-1. Transfers are proved in a single transparent FRI-STARK with no trusted setup. Post-quantum signatures wrap the proof. See docs/PROOF_VISION.md for the target four-statement circuit.
 
 ## Current progress
 
 | Area | State |
 | --- | --- |
-| Spend proof | Working at the current tree depth. Production path is fixed-depth. |
+| Spend proof | Working at the current tree depth (depth-3 Poseidon2 path). Aligns with the four-statement target in docs/PROOF_VISION.md. Production path is fixed-depth. |
 | Fold | Poseidon2 absorb re-executed in the fold AIR, up to five digests, plus one FRI projection `e0 + α·e1 + α²·e2 + α³·e3`. `fri_query` checks one native Merkle opening bound to the root and `α`. Not a FRI query phase and not a recursive spend proof. Each spend is still verified natively. |
 | Membership gadget | Production `CipAir` constrains a depth-3 Poseidon path (`boundaries` + `parent`). `padded_path` is a separate linear mux and is not that path. See docs/DEPTH4.md. |
 | Lite routing AIR | Degree-2 selector routing, 8 levels. Not Poseidon2. Not the production spend. See docs/LITE.md. |
@@ -40,3 +40,6 @@ All blockers above, plus independent audit with critical and high findings resol
 `verify` rejects any proof whose Winterfell options do not exactly match `proof_options()`.
 A real negative test constructs a proof with fewer queries and less grinding and confirms rejection.
 
+## Target proof form
+
+See docs/PROOF_VISION.md. Production AIR must map cleanly to the four statements (membership, nullifier freshness, balance validity, height binding).
