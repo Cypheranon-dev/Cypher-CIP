@@ -16,7 +16,7 @@ Every transfer is proved by a single transparent FRI-STARK that collapses four s
 | Fold | Poseidon2 absorb re-executed in the fold AIR, up to five digests, plus one FRI projection `e0 + α·e1 + α²·e2 + α³·e3`. `fri_query` checks one native Merkle opening bound to the root and `α`. Not a FRI query phase and not a recursive spend proof. Each spend is still verified natively. |
 | Membership gadget | Production `CipAir` constrains a depth-3 Poseidon path (`boundaries` + `parent`). `padded_path` is a separate linear mux and is not that path. See docs/DEPTH4.md. |
 | Lite routing AIR | Degree-2 selector routing, 8 levels. Not Poseidon2. Not the production spend. See docs/LITE.md. |
-| Signatures | Outer signature verified outside the proof. In-circuit verification not implemented. |
+| Rule model | `reference/poseidon2.mjs` checks width-8 Poseidon2 against the Plonky3 Goldilocks vector, then an 8-leaf path and a nullifier. Not the Winterfell AIR. Not consensus. See docs/RULE_MODEL.md. |
 | Network | Private-testnet announcements: version, network id, signature over network id and block id, one block, replay of a known id, then `append` or `consider`. Configured peers are capped at two per IPv4 /24 or IPv6 /64. A foreign tip requires two distinct subnets. Banned peers are not dialed. No peer discovery and no Sybil defense. The subnet quorum is not eclipse resistance. |
 | Encryption | Authenticated encryption on notes. |
 | Audit | None. Candidate status only. |
