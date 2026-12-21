@@ -47,7 +47,7 @@ pub fn verify_state_transition(
     // -----------------------------------------------------------------
     // Derive leaf from sender secret
     let derived_leaf = circuit_blake3(&witness.sender_secret);
-    
+
     let mut current_hash = derived_leaf;
     for (sibling, is_right) in witness.merkle_path.iter().zip(witness.path_indices.iter()) {
         let mut combined = Vec::with_capacity(64);
@@ -72,7 +72,7 @@ pub fn verify_state_transition(
     let mut nullifier_preimage = Vec::new();
     nullifier_preimage.extend_from_slice(&witness.sender_secret);
     nullifier_preimage.extend_from_slice(&public.block_height.to_le_bytes());
-    
+
     let derived_nullifier = circuit_blake3(&nullifier_preimage);
 
     if derived_nullifier != public.nullifier {
@@ -87,14 +87,9 @@ pub fn verify_state_transition(
         return Err("Insufficient balance: transfer amount exceeds sender balance");
     }
 
-    // Implicit 64-bit range enforcement via u64 types
-    let remaining_balance = witness.sender_balance - witness.transfer_amount;
-    
-    // Ensure remaining balance fits cleanly within 64-bit bounds (0 <= x <= u64::MAX)
-    // In an arithmetic circuit, this is enforced via bit-decomposition constraints.
-    if remaining_balance > u64::MAX {
-        return Err("Range check failed: balance exceeds 64-bit integer limit");
-    }
+    // Implicit 64-bit range enforcement via u64 types.
+    // In the arithmetic circuit this will be enforced by bit-decomposition constraints.
+    let _remaining_balance = witness.sender_balance - witness.transfer_amount;
 
     // -----------------------------------------------------------------
     // 4. BLOCK HEIGHT BINDING (Liveness / Replay Window)
@@ -119,10 +114,10 @@ mod tests {
     fn test_valid_state_transition() {
         let secret = [1u8; 32];
         let block_height: u64 = 10420;
-        
+
         // Compute leaf
         let leaf = circuit_blake3(&secret);
-        
+
         // Create a simple 1-level Merkle tree
         let sibling = [9u8; 32];
         let mut combined = Vec::new();
@@ -157,7 +152,7 @@ mod tests {
     fn test_invalid_nullifier_replay() {
         let secret = [1u8; 32];
         let leaf = circuit_blake3(&secret);
-        
+
         let public = PublicInputs {
             nullifier: [0u8; 32], // Wrong nullifier
             block_height: 100,
