@@ -121,8 +121,8 @@ impl Air for FriMinimalAir {
 
     fn get_assertions(&self) -> Vec<Assertion<BaseElement>> {
         let mut a = Vec::with_capacity(N_ASSERTIONS);
-        for i in 0..4 {
-            a.push(Assertion::single(FOLDED + i, 0, self.public.folded[i]));
+        for (i, &lane) in self.public.folded.iter().enumerate() {
+            a.push(Assertion::single(FOLDED + i, 0, lane));
         }
         a.push(Assertion::single(COMMIT, 0, self.public.commit[0]));
         a.push(Assertion::single(STEP, 0, BaseElement::ZERO));

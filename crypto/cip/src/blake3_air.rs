@@ -135,7 +135,7 @@ pub fn blake3_proof_options() -> ProofOptions {
 mod tests {
     use super::*;
     use winterfell::math::fields::f128::BaseElement as Felt;
-    use winterfell::{FieldExtension, TraceInfo};
+    use winterfell::TraceInfo;
 
     #[test]
     fn blake3_air_constructs_with_pinned_options() {
