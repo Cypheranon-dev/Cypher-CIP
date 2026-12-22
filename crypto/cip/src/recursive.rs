@@ -272,14 +272,16 @@ impl Air for RecursiveAir {
         let mut apow = one;
         let alpha = cur[ALPHA];
         for i in 0..4 {
-            combo += apow * cur[EVALS + i];
+            let eval = cur[EVALS + i];
+            combo += apow * eval;
             apow *= alpha;
         }
         for lane in 0..4 {
             result[19 + lane] = cur[FOLDED + lane] - combo;
         }
         for i in 0..4 {
-            result[23 + i] = next[EVALS + i] - cur[EVALS + i];
+            let diff = next[EVALS + i] - cur[EVALS + i];
+            result[23 + i] = diff;
         }
         result[27] = next[ALPHA] - cur[ALPHA];
     }

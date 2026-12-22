@@ -1,17 +1,15 @@
-//! BLAKE3-based production AIR for the four-statement state transition.
+//! Research-stage BLAKE3 AIR skeleton for a future four-statement circuit.
 //!
-//! This is the target production circuit. It constrains:
-//! 1. Merkle membership (BLAKE3 path)
-//! 2. Nullifier derivation (BLAKE3(secret || height))
-//! 3. 64-bit residual balance range check
-//! 4. Height binding
+//! **Not a working production circuit.** Full in-circuit BLAKE3 compression
+//! gadgets have not been implemented. The transition constraints below are
+//! placeholders that return zero and do not enforce any statement.
+//! Do not use this AIR for proofs, and do not claim in-circuit BLAKE3.
 //!
-//! Full in-circuit BLAKE3 compression gadgets are the main remaining
-//! implementation work. This file provides the AIR structure, public
-//! inputs, and constraint skeleton that the gadgets will fill.
+//! The production spend circuit remains the Poseidon2 AIR in the parent
+//! module. Native reference checks for the intended statements live in
+//! `state_transition`.
 
 use winterfell::{
-    crypto::{hashers::Blake3_256, DefaultRandomCoin, MerkleTree},
     math::{fields::f128::BaseElement as Felt, FieldElement, ToElements},
     Air, AirContext, Assertion, EvaluationFrame, ProofOptions, TraceInfo,
     TransitionConstraintDegree,
@@ -43,25 +41,24 @@ pub struct Blake3CipAir {
     public: Blake3PublicInputs,
 }
 
-impl Blake3CipAir {
-    pub fn new(trace_info: TraceInfo, public: Blake3PublicInputs, options: ProofOptions) -> Self {
-        // Degrees will be refined once full BLAKE3 gadgets are implemented.
-        // Current skeleton uses modest degrees for membership, nullifier,
-        // range, and binding steps.
-        let degrees = vec![
-            TransitionConstraintDegree::new(1), // membership path
-            TransitionConstraintDegree::new(1), // nullifier
-            TransitionConstraintDegree::new(2), // 64-bit range
-            TransitionConstraintDegree::new(1), // height binding
-        ];
-        let context = AirContext::new(trace_info, degrees, options);
-        Self { context, public }
-    }
-}
-
 impl Air for Blake3CipAir {
     type BaseField = Felt;
     type PublicInputs = Blake3PublicInputs;
+
+    fn new(trace_info: TraceInfo, public: Blake3PublicInputs, options: ProofOptions) -> Self {
+        // Placeholder degrees. Real BLAKE3 gadgets will require much higher
+        // degrees once bit-oriented compression is implemented.
+        let degrees = vec![
+            TransitionConstraintDegree::new(1),
+            TransitionConstraintDegree::new(1),
+            TransitionConstraintDegree::new(2),
+            TransitionConstraintDegree::new(1),
+        ];
+        // Four boundary assertions are declared below.
+        let num_assertions = 4;
+        let context = AirContext::new(trace_info, degrees, num_assertions, options);
+        Self { context, public }
+    }
 
     fn context(&self) -> &AirContext<Self::BaseField> {
         &self.context
@@ -101,22 +98,22 @@ impl Air for Blake3CipAir {
     }
 }
 
-// --- Constraint stubs (to be replaced by full gadgets) ---
+// --- Placeholder constraints (return zero; do not enforce statements) ---
 
-fn blake3_merkle_step_constraint<E: FieldElement>(current: &[E], next: &[E]) -> E {
+fn blake3_merkle_step_constraint<E: FieldElement>(_current: &[E], _next: &[E]) -> E {
     // Placeholder: full bit-oriented BLAKE3 compression will go here.
     E::ZERO
 }
 
-fn blake3_nullifier_constraint<E: FieldElement>(current: &[E]) -> E {
+fn blake3_nullifier_constraint<E: FieldElement>(_current: &[E]) -> E {
     E::ZERO
 }
 
-fn range_check_64_constraint<E: FieldElement>(current: &[E]) -> E {
+fn range_check_64_constraint<E: FieldElement>(_current: &[E]) -> E {
     E::ZERO
 }
 
-fn blake3_height_binding_constraint<E: FieldElement>(current: &[E], next: &[E]) -> E {
+fn blake3_height_binding_constraint<E: FieldElement>(_current: &[E], _next: &[E]) -> E {
     E::ZERO
 }
 
@@ -132,4 +129,29 @@ pub fn blake3_proof_options() -> ProofOptions {
         winterfell::BatchingMethod::Linear,
         winterfell::BatchingMethod::Linear,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use winterfell::math::fields::f128::BaseElement as Felt;
+    use winterfell::TraceInfo;
+
+    #[test]
+    fn blake3_air_constructs_with_pinned_options() {
+        let trace_info = TraceInfo::new(4, 16); // length 16, width 4 (placeholder)
+        let public = Blake3PublicInputs {
+            merkle_root: [Felt::ONE; 4],
+            nullifier: [Felt::ONE; 4],
+            height_binding: [Felt::ONE; 4],
+            residual_commit: [Felt::ONE; 4],
+        };
+        let options = blake3_proof_options();
+        let air = Blake3CipAir::new(trace_info, public, options);
+        // API regression: Air constructs and reports its context.
+        assert_eq!(air.context().num_transition_constraints(), 4);
+        assert_eq!(air.context().num_assertions(), 4);
+        // Placeholder constraints do not enforce statements.
+        // (Full BLAKE3 gadgets are not implemented.)
+    }
 }
